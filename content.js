@@ -9,7 +9,7 @@ window.CONTENT = {
   dateText: "02.12.2026",
 
   // Mật khẩu ở màn hình đầu (năm cả nhóm gặp nhau ở Hà Lan)
-  password: "2024",
+  password: "2025",
   passwordQuestion: "What year did we first meet in the beautiful Netherlands?",
 
   // Câu cảm ơn ở phần đầu trang
@@ -29,6 +29,7 @@ window.CONTENT = {
   //  name    : tên hiển thị
   //  label   : chữ trên nhãn sticker
   //  sticker : ảnh sticker (thư mục stickers)
+  //  moreStickers: (không bắt buộc) thêm sticker trang trí trên trang riêng
   //  videos  : video tải thẳng lên thư mục videos (mỗi file < 100MB)
   //  youtube : link YouTube (để chế độ "Không công khai")
   //  wish    : lời chúc viết (mỗi đoạn trong một cặp ngoặc kép)
@@ -36,7 +37,8 @@ window.CONTENT = {
     { id: "amber",   name: "Amber",   label: "Happy Birthday!",   sticker: "stickers/amber.webp",
       videos: [], youtube: [], wish: [] },
     { id: "dabin",   name: "Dabin",   label: "My Buddy!",         sticker: "stickers/dabin.webp",
-      videos: ["videos/dabin.mp4"], youtube: [], wish: [] },
+      moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
+      videos: [], youtube: [], wish: [] },
     { id: "dino",    name: "Dino",    label: "You're the best",   sticker: "stickers/dino.webp",
       videos: ["videos/dino.mp4"], youtube: [], wish: [] },
     { id: "chika",   name: "Chika",   label: "Our lovely sister", sticker: "stickers/chika.webp",
@@ -44,7 +46,9 @@ window.CONTENT = {
     { id: "sabrina", name: "Sabibi",  label: "Our Intan",         sticker: "stickers/sabrina.webp",
       videos: ["videos/sabrina.mp4"], youtube: [], wish: [] },
     { id: "evelyn",  name: "Evelyn",  label: "Keep shining!",     sticker: "stickers/evelyn.webp",
-      videos: [], youtube: [], wish: [] }
+      videos: [], youtube: [], wish: [] },
+    { id: "sua",     name: "Sua",     label: "Stay amazing",      sticker: "stickers/sua.webp",
+      videos: ["videos/sua.mp4"], youtube: [], wish: [] }
   ],
 
   // Sổ lưu bút (Google Form + Google Sheet). Dán 2 link vào đây:

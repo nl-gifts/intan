@@ -439,6 +439,10 @@ footer .script { font-family: var(--script); font-size: 36px; color: var(--navy)
 .back { font-family: var(--sans); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--navy); text-decoration: none; }
 .person-hero { text-align: center; padding: 10px 20px 20px; }
 .person-hero .big { width: min(260px, 62vw); margin: 0 auto; filter: drop-shadow(0 16px 20px rgba(27, 37, 80, .3)); animation: bob 4s ease-in-out infinite; }
+.stk-row { position: relative; width: fit-content; margin: 0 auto; }
+.stk-row .mini { position: absolute; width: min(130px, 30vw); top: 30%; filter: drop-shadow(0 10px 12px rgba(27, 37, 80, .25)); animation: bob 4.5s ease-in-out infinite; }
+.stk-row .mini.l { right: 88%; transform: rotate(-10deg); }
+.stk-row .mini.r { left: 88%; transform: rotate(9deg); animation-delay: 1s; }
 .person-hero .tagline { display: inline-block; margin-top: -8px; background: var(--navy); color: #fff; font-family: var(--sans); font-size: 12px; letter-spacing: .1em; padding: 6px 16px; border-radius: 999px; transform: rotate(-3deg); }
 .person-hero h1 { font-family: var(--script); font-weight: 400; font-size: clamp(52px, 11vw, 84px); margin: 16px 0 0; line-height: 1.1; }
 .person-hero p { margin: 4px 0 0; font-style: italic; color: var(--muted); }
@@ -463,6 +467,9 @@ footer .script { font-family: var(--script); font-size: 36px; color: var(--navy)
   .hero .corner { top: 30%; width: 34px; }
   .gb-deco { width: 80px; right: -12px; top: -36px; }
   .wish { padding: 18px; }
+  .stk-row .mini { width: 25vw; top: 40%; }
+  .stk-row .mini.l { right: 74%; }
+  .stk-row .mini.r { left: 74%; }
   .heart { gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {

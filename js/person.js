@@ -17,6 +17,11 @@
   $("p-foot").textContent = C.dateText;
   $("p-sticker").src = p.sticker;
   $("p-sticker").alt = p.name;
+  (p.moreStickers || []).forEach((src, i) => {
+    const img = document.createElement("img");
+    img.src = src; img.alt = ""; img.className = "mini " + (i % 2 ? "r" : "l");
+    $("p-sticker").parentNode.appendChild(img);
+  });
   $("p-label").textContent = p.label || "";
   $("p-name").textContent = p.name;
   $("p-sub").textContent = `A little corner for ${C.name}`;
