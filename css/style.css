@@ -328,7 +328,7 @@ button { font: inherit; cursor: pointer; }
 
 .friend {
   position: absolute;
-  width: clamp(84px, 19%, 160px);
+  width: clamp(100px, 23%, 185px);
   translate: -50% -50%;
   z-index: 3;
   border: 0; padding: 0; background: none;

@@ -33,21 +33,17 @@ window.CONTENT = {
   //  youtube : link YouTube (để chế độ "Không công khai")
   //  wish    : lời chúc viết (mỗi đoạn trong một cặp ngoặc kép)
   people: [
-    { id: "friend1", name: "Friend 1", label: "Happy Birthday!",   sticker: "stickers/friend1.webp",
-      videos: ["videos/friend1.mp4"], youtube: [], wish: [] },
-    { id: "friend2", name: "Friend 2", label: "My Buddy!",         sticker: "stickers/friend2.webp",
+    { id: "amber",   name: "Amber",   label: "Happy Birthday!",   sticker: "stickers/amber.webp",
       videos: [], youtube: [], wish: [] },
-    { id: "friend3", name: "Friend 3", label: "You're the best",   sticker: "stickers/friend3.webp",
-      videos: ["videos/friend3.mp4"], youtube: [], wish: [] },
-    { id: "friend4", name: "Friend 4", label: "Our lovely sister", sticker: "stickers/friend4.webp",
+    { id: "dabin",   name: "Dabin",   label: "My Buddy!",         sticker: "stickers/dabin.webp",
+      videos: ["videos/dabin.mp4"], youtube: [], wish: [] },
+    { id: "dino",    name: "Dino",    label: "You're the best",   sticker: "stickers/dino.webp",
+      videos: ["videos/dino.mp4"], youtube: [], wish: [] },
+    { id: "chika",   name: "Chika",   label: "Our lovely sister", sticker: "stickers/chika.webp",
       videos: [], youtube: [], wish: [] },
-    { id: "friend5", name: "Friend 5", label: "Our Intan",         sticker: "stickers/friend5.webp",
-      videos: [], youtube: [], wish: [] },
-    { id: "friend6", name: "Friend 6", label: "Keep shining!",     sticker: "stickers/friend6.webp",
-      videos: ["videos/friend6.mp4"], youtube: [], wish: [] },
-    { id: "friend7", name: "Friend 7", label: "Proud of you",      sticker: "stickers/friend7.webp",
-      videos: [], youtube: [], wish: [] },
-    { id: "friend8", name: "Friend 8", label: "Stay amazing",      sticker: "stickers/friend8.webp",
+    { id: "sabrina", name: "Sabibi",  label: "Our Intan",         sticker: "stickers/sabrina.webp",
+      videos: ["videos/sabrina.mp4"], youtube: [], wish: [] },
+    { id: "evelyn",  name: "Evelyn",  label: "Keep shining!",     sticker: "stickers/evelyn.webp",
       videos: [], youtube: [], wish: [] }
   ],
 
