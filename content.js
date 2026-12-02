@@ -35,7 +35,20 @@ window.CONTENT = {
     "photos/moment15.jpg",
     "photos/moment16.jpg",
     "photos/moment17.jpg",
-    "photos/moment18.jpg"
+    "photos/moment18.jpg",
+    "photos/moment19.jpg",
+    "photos/moment20.jpg",
+    "photos/moment21.jpg",
+    "photos/moment22.jpg",
+    "photos/moment23.jpg",
+    "photos/moment24.jpg",
+    "photos/moment25.jpg",
+    "photos/moment26.jpg",
+    "photos/moment27.jpg",
+    "photos/moment28.jpg",
+    "photos/moment29.jpg",
+    "photos/moment30.jpg",
+    "photos/moment31.jpg"
   ],
 
   // Mỗi người bạn = một sticker quanh bánh kem + một trang riêng.
