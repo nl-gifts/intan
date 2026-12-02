@@ -35,7 +35,10 @@
     if (m) vids.push(`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
   });
   if (vids.length) $("p-videos").innerHTML = vids.join("");
-  else $("p-video-sec").style.display = "none";
+  else {
+    $("p-video-sec").querySelector("h3").textContent = "A moment for you";
+    $("p-videos").innerHTML = `<div class="letter soon in-person">💌<br>${esc(C.noVideoText || "")}</div>`;
+  }
 
   // Written wish
   const wish = (p.wish || []).filter(Boolean);
@@ -43,9 +46,9 @@
     $("p-wish").innerHTML = wish.map(t => `<p>${esc(t)}</p>`).join("") +
       `<p style="text-align:right;font-family:var(--script);font-size:34px;margin-top:10px">— ${esc(p.name)}</p>`;
   } else {
-    $("p-wish").classList.add("soon");
-    $("p-wish").textContent = vids.length ? `${p.name} said it all in the video 💙` : `✨ ${p.name}'s message is on its way…`;
+    $("p-wish").closest(".section").style.display = "none";
   }
+
 
   // Others
   $("p-others").innerHTML = people.map(o =>

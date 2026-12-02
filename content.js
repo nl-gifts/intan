@@ -27,27 +27,27 @@ window.CONTENT = {
   // Mỗi người bạn = một sticker quanh bánh kem + một trang riêng.
   //  id      : tên ngắn, không dấu, không khoảng trắng (dùng làm link)
   //  name    : tên hiển thị
-  //  label   : chữ trên nhãn sticker
+  //  label   : chữ trên nhãn sticker (đang để là tên)
   //  sticker : ảnh sticker (thư mục stickers)
   //  moreStickers: (không bắt buộc) thêm sticker trang trí trên trang riêng
   //  videos  : video tải thẳng lên thư mục videos (mỗi file < 100MB)
   //  youtube : link YouTube (để chế độ "Không công khai")
   //  wish    : lời chúc viết (mỗi đoạn trong một cặp ngoặc kép)
   people: [
-    { id: "amber",   name: "Amber",   label: "Happy Birthday!",   sticker: "stickers/amber.webp",
+    { id: "amber",   name: "Amber",   label: "Amber",   sticker: "stickers/amber.webp",
       videos: [], youtube: [], wish: [] },
-    { id: "dabin",   name: "Dabin",   label: "My Buddy!",         sticker: "stickers/dabin.webp",
+    { id: "dabin",   name: "Dabin",   label: "Dabin",         sticker: "stickers/dabin.webp",
       moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
       videos: [], youtube: [], wish: [] },
-    { id: "dino",    name: "Dino",    label: "You're the best",   sticker: "stickers/dino.webp",
+    { id: "dino",    name: "Dino",    label: "Dino",   sticker: "stickers/dino.webp",
       videos: ["videos/dino.mp4"], youtube: [], wish: [] },
-    { id: "chika",   name: "Chika",   label: "Our lovely sister", sticker: "stickers/chika.webp",
+    { id: "chika",   name: "Chika",   label: "Chika", sticker: "stickers/chika.webp",
       videos: [], youtube: [], wish: [] },
-    { id: "sabrina", name: "Sabibi",  label: "Our Intan",         sticker: "stickers/sabrina.webp",
+    { id: "sabrina", name: "Sabrina", label: "Sabrina",         sticker: "stickers/sabrina.webp",
       videos: ["videos/sabrina.mp4"], youtube: [], wish: [] },
-    { id: "evelyn",  name: "Evelyn",  label: "Keep shining!",     sticker: "stickers/evelyn.webp",
-      videos: [], youtube: [], wish: [] },
-    { id: "sua",     name: "Sua",     label: "Stay amazing",      sticker: "stickers/sua.webp",
+    { id: "evelyn",  name: "Evelyn",  label: "Evelyn",     sticker: "stickers/evelyn.webp",
+      videos: ["videos/evelyn.mp4"], youtube: [], wish: [] },
+    { id: "sua",     name: "Sua",     label: "Sua",      sticker: "stickers/sua.webp",
       videos: ["videos/sua.mp4"], youtube: [], wish: [] }
   ],
 
@@ -59,6 +59,9 @@ window.CONTENT = {
     prefilledLink: "",
     sheetLink: ""
   },
+
+  // Câu hiện ở trang riêng của người chưa có video
+  noVideoText: "We wanted our loving words to reach you in person. Afterwards, we will capture those moments and keep them right here.",
 
   repo: "nl-gifts/intan"
 };

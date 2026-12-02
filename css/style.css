@@ -474,6 +474,7 @@ footer .script { font-family: var(--script); font-size: 36px; color: var(--navy)
 .letter p { margin: 0 0 14px; }
 .letter p:last-child { margin: 0; }
 .letter.soon { text-align: center; font-style: italic; color: var(--muted); }
+.letter.in-person { width: 100%; font-size: 21px; line-height: 1.6; color: var(--ink); }
 .others { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .others a { width: 70px; transition: transform .2s; }
 .others a:hover { transform: translateY(-4px) rotate(-3deg); }
