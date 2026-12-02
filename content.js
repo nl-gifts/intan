@@ -17,6 +17,14 @@ window.CONTENT = {
 
   // Ảnh trái tim: cứ tải ảnh vào thư mục "photos" trên GitHub là web tự hiện.
   // (Danh sách dưới đây chỉ dùng dự phòng khi web không đọc được thư mục.)
+  // 4 ảnh nổi bật, luôn nằm ở 4 ô lớn của trái tim
+  featuredPhotos: [
+    "photos/moment05.jpg",
+    "photos/moment40.jpg",
+    "photos/moment39.jpg",
+    "photos/moment26.jpg"
+  ],
+
   photos: [
     "photos/moment01.jpg",
     "photos/moment02.jpg",

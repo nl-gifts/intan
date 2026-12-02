@@ -105,14 +105,19 @@
     tile.src = src;
   }
   listPhotos().then(photos => {
-    photos = shuffle(photos.slice());
-    // Big tiles first, then the rest in random order
-    const order = tiles.filter(t => t.s === 2).concat(shuffle(tiles.filter(t => t.s === 1)));
+    const featured = (C.featuredPhotos || []).filter(Boolean);
+    const bigTiles = tiles.filter(t => t.s === 2);
+    const smallTiles = shuffle(tiles.filter(t => t.s === 1));
+    // Featured photos always sit in the big tiles
+    bigTiles.forEach((t, i) => { if (featured[i]) setPhoto(t, featured[i]); });
+    const freeBig = bigTiles.filter(t => !t.src);
+    const pool = shuffle(photos.filter(p => !featured.includes(p)));
+    const order = freeBig.concat(smallTiles);
     // Fewer photos than tiles: reuse photos so the heart is always full
-    order.forEach((t, i) => { if (photos.length) setPhoto(t, photos[i % photos.length]); });
-    const extra = photos.slice(order.length);
+    order.forEach((t, i) => { if (pool.length) setPhoto(t, pool[i % pool.length]); });
+    const extra = pool.slice(order.length);
     if (extra.length) {
-      // More photos than tiles: gently swap one tile every few seconds
+      // More photos than tiles: gently swap one small tile every few seconds
       setInterval(() => {
         const t = order[Math.floor(Math.random() * order.length)];
         const next = extra.shift(); extra.push(t.src); setPhoto(t, next);
