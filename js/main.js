@@ -108,7 +108,8 @@
     photos = shuffle(photos.slice());
     // Big tiles first, then the rest in random order
     const order = tiles.filter(t => t.s === 2).concat(shuffle(tiles.filter(t => t.s === 1)));
-    order.forEach((t, i) => { if (photos[i]) setPhoto(t, photos[i]); });
+    // Fewer photos than tiles: reuse photos so the heart is always full
+    order.forEach((t, i) => { if (photos.length) setPhoto(t, photos[i % photos.length]); });
     const extra = photos.slice(order.length);
     if (extra.length) {
       // More photos than tiles: gently swap one tile every few seconds
