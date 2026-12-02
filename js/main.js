@@ -104,8 +104,10 @@
     tile.el.classList.add("has");
     tile.src = src;
   }
+  let allPhotos = [];
   listPhotos().then(photos => {
     const featured = (C.featuredPhotos || []).filter(Boolean);
+    allPhotos = featured.concat(photos.filter(p => !featured.includes(p)));
     const bigTiles = tiles.filter(t => t.s === 2);
     const smallTiles = shuffle(tiles.filter(t => t.s === 1));
     // Featured photos always sit in the big tiles
@@ -128,13 +130,49 @@
     if (en[0].isIntersecting) { heart.classList.add("show"); ob.disconnect(); }
   }, { threshold: .2 }).observe(heart);
 
-  heart.addEventListener("click", e => {
-    if (e.target.tagName !== "IMG") return;
-    const lb = $("lightbox");
-    lb.querySelector("img").src = e.target.src;
+  /* ---------- Photo viewer (prev / next / close) ---------- */
+  const lb = $("lightbox"), lbImg = $("lb-img");
+  let lbIndex = 0;
+  function showPhoto(i) {
+    const n = allPhotos.length;
+    if (!n) return;
+    lbIndex = (i + n) % n;
+    lbImg.src = allPhotos[lbIndex];
+    $("lb-count").textContent = `${lbIndex + 1} / ${n}`;
+  }
+  function openViewer(src) {
+    const i = allPhotos.findIndex(p => src.endsWith(p));
+    showPhoto(i < 0 ? 0 : i);
     lb.classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function closeViewer() {
+    lb.classList.remove("on");
+    document.body.style.overflow = "";
+  }
+  heart.addEventListener("click", e => {
+    if (e.target.tagName === "IMG") openViewer(e.target.src);
   });
-  $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("on"));
+  $("lb-prev").addEventListener("click", e => { e.stopPropagation(); showPhoto(lbIndex - 1); });
+  $("lb-next").addEventListener("click", e => { e.stopPropagation(); showPhoto(lbIndex + 1); });
+  $("lb-close").addEventListener("click", e => { e.stopPropagation(); closeViewer(); });
+  lbImg.addEventListener("click", e => e.stopPropagation());
+  lb.addEventListener("click", closeViewer); // tap outside the photo closes it
+  document.addEventListener("keydown", e => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "ArrowLeft") showPhoto(lbIndex - 1);
+    if (e.key === "ArrowRight") showPhoto(lbIndex + 1);
+    if (e.key === "Escape") closeViewer();
+  });
+  // Swipe left / right on phones
+  let touchX = null;
+  lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 45) showPhoto(lbIndex + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
 
   /* ---------- Cake & candles ---------- */
   const party = $("party");

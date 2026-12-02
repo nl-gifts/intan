@@ -126,7 +126,13 @@
     from all of us who are so lucky to have you · <span id="foot-date">02.12.2026</span>
   </footer>
 
-  <div class="lightbox" id="lightbox"><img alt=""></div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Close">✕</button>
+    <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lb-img" alt="">
+    <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Next photo">›</button>
+    <div class="lb-count" id="lb-count"></div>
+  </div>
   <canvas id="confetti"></canvas>
 
   <script src="content.js"></script>
