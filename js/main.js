@@ -139,54 +139,76 @@
       <rect x="${x - 4}" y="46" width="8" height="36" rx="2" fill="${colors[i]}" stroke="#1b2550" stroke-width="1.2"/>
       <path d="M${x - 4} 56 l8 -4 M${x - 4} 66 l8 -4 M${x - 4} 76 l8 -4" stroke="#1b2550" stroke-width="1" opacity=".5"/>
       <line x1="${x}" y1="46" x2="${x}" y2="41" stroke="#333" stroke-width="1.4"/>
-      <circle class="halo" cx="${x}" cy="30" r="16" fill="url(#halo)"/>
-      <g class="fwrap" data-x="${x}" transform="translate(${x} 42)"><path class="flame" data-i="${i}" d="M0 0 C7 -6 8 -16 0 -28 C-8 -16 -7 -6 0 0 Z" fill="url(#fl)"/></g>
+      <circle class="halo" cx="${x}" cy="30" r="16" fill="url(#halo)" opacity="0"/>
+      <g class="fwrap" data-x="${x}" transform="translate(${x} 42)"><path class="flame unlit" d="M0 0 C7 -6 8 -16 0 -28 C-8 -16 -7 -6 0 0 Z" fill="url(#fl)"/></g>
       <circle class="smoke" cx="${x}" cy="34" r="5" fill="#9aa0b5" style="transform-box:fill-box;transform-origin:center"/>
     </g>`).join("");
   const flames = [...document.querySelectorAll(".flame")];
   const halos = [...document.querySelectorAll(".halo")];
   const smokes = [...document.querySelectorAll(".smoke")];
   let lit = flames.length;
-  let finished = false;
+  let finished = false, candlesOn = false;
 
+  function lightCandles() {
+    if (candlesOn) return;
+    candlesOn = true;
+    flames.forEach((f, i) => setTimeout(() => {
+      f.classList.remove("unlit");
+      halos[i].setAttribute("opacity", "1");
+    }, 900 + i * 260));
+  }
   function blowOut(i) {
     const f = flames[i];
-    if (!f || f.classList.contains("out")) return;
+    if (!f || f.classList.contains("out") || f.classList.contains("unlit")) return;
     f.classList.add("out");
-    halos[i].style.opacity = 0;
+    halos[i].setAttribute("opacity", "0");
     smokes[i].classList.add("go");
+    if (navigator.vibrate) navigator.vibrate(30);
     lit--;
     if (lit <= 0) finish();
   }
   function blowNext() {
-    const i = flames.findIndex(f => !f.classList.contains("out"));
+    const i = flames.findIndex(f => !f.classList.contains("out") && !f.classList.contains("unlit"));
     if (i >= 0) blowOut(i);
   }
   flames.forEach((f, i) => f.addEventListener("click", () => blowOut(i)));
-  $("tap-btn").addEventListener("click", () => { blowNext(); });
+  $("tap-btn").addEventListener("click", blowNext);
 
-  // Lights go off when the cake section comes into view
-  new IntersectionObserver((en, ob) => {
-    if (en[0].isIntersecting && !finished) {
-      party.classList.add("dark", "flicker");
-      ob.disconnect();
-    }
-  }, { threshold: .35 }).observe(party);
+  // Lights go off when the cake reaches the middle of the screen
+  function enterNight() {
+    if (finished) return;
+    document.body.classList.add("night");
+    lightCandles();
+    startMic();
+  }
+  function exitNight() { document.body.classList.remove("night"); }
+  new IntersectionObserver(en => {
+    if (finished) return;
+    en[0].isIntersecting ? enterNight() : exitNight();
+  }, { rootMargin: "-42% 0px -42% 0px" }).observe($("cake"));
 
-  // Microphone blowing
-  let stream, audioCtx, rafId;
-  $("mic-btn").addEventListener("click", async () => {
-    if (stream) return;
+  // Microphone: blowing = loud, noisy sound for a short moment
+  let stream = null, audioCtx = null, rafId, micAsked = false;
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  // iPhone needs a tap before audio can start: the password button / any tap counts
+  ["touchend", "click"].forEach(ev => document.addEventListener(ev, ensureAudio, { passive: true }));
+
+  async function startMic() {
+    if (micAsked) return;
+    micAsked = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     } catch (e) {
-      $("party-hint").textContent = "No microphone? No problem — just tap the flames 🕯️";
+      $("mic-text").textContent = "No microphone? Tap the button below 👇";
       return;
     }
-    $("party-hint").textContent = "Now blow gently towards your phone… 🌬️";
-    $("mic-btn").textContent = "🎤 Listening…";
-    $("meter").classList.add("on");
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    ensureAudio();
+    $("mic-dot").classList.add("on");
     const src = audioCtx.createMediaStreamSource(stream);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
@@ -195,27 +217,28 @@
     let base = 0, n = 0, blowMs = 0, last = performance.now();
     const loop = now => {
       const dt = now - last; last = now;
+      if (audioCtx.state !== "running") { $("mic-text").textContent = "Tap anywhere once, then blow 🌬️"; rafId = requestAnimationFrame(loop); return; }
+      if (n === 30) $("mic-text").textContent = "Blow towards your phone's microphone";
       an.getFloatTimeDomainData(buf);
       let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
       const rms = Math.sqrt(sum / buf.length);
-      if (n < 30) { base += rms; n++; rafId = requestAnimationFrame(loop); return; } // ~0.5s calibration
-      const thr = Math.max(0.06, (base / 30) * 4);
+      if (n < 30) { base += rms; n++; rafId = requestAnimationFrame(loop); return; } // calibrate ~0.5s
+      const thr = Math.max(0.05, (base / 30) * 4);
       const level = Math.min(1, rms / (thr * 2));
       $("meter").firstElementChild.style.width = (level * 100) + "%";
       document.querySelectorAll(".fwrap").forEach(g => { g.style.transform = `translate(${g.dataset.x}px, 42px) skewX(${-level * 28}deg) scale(${1 - level * .2}, ${1 - level * .3})`; });
-      if (rms > thr) {
+      if (rms > thr && candlesOn) {
         blowMs += dt;
-        if (blowMs > 220) { blowNext(); blowMs = 0; }
+        if (blowMs > 200) { blowNext(); blowMs = 0; }
       } else blowMs = Math.max(0, blowMs - dt);
       if (!finished) rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
-  });
+  }
   function stopMic() {
     cancelAnimationFrame(rafId);
     if (stream) stream.getTracks().forEach(t => t.stop());
-    if (audioCtx) audioCtx.close();
-    $("meter").classList.remove("on");
+    $("mic-dot").classList.remove("on");
   }
 
   /* ---------- Friends' stickers ---------- */
@@ -223,8 +246,8 @@
   const friendsBox = $("friends");
   people.forEach((p, i) => {
     const a = (-90 + i * (360 / people.length)) * Math.PI / 180;
-    const x = 50 + 38 * Math.cos(a);
-    const y = 50 + 38 * Math.sin(a);
+    const x = 50 + 37 * Math.cos(a);
+    const y = 49 + 36 * Math.sin(a);
     const rot = ((i * 37) % 15) - 7;
     const btn = document.createElement("a");
     btn.className = "friend";
@@ -233,7 +256,7 @@
     btn.style.top = y + "%";
     btn.style.setProperty("--r", rot + "deg");
     btn.style.setProperty("--d", (i * .3) + "s");
-    btn.style.transitionDelay = (1.2 + i * .15) + "s";
+    btn.style.transitionDelay = (1.4 + i * .15) + "s";
     btn.innerHTML = `<img src="${p.sticker}" alt="${p.name}"><span class="tag">${GB.escapeHtml(p.label || p.name)}</span>`;
     friendsBox.appendChild(btn);
   });
@@ -242,23 +265,19 @@
     if (finished) return;
     finished = true;
     stopMic();
-    $("party-hint").textContent = "";
-    $("glow").classList.add("off");
     setTimeout(() => {
-      party.classList.remove("dark", "flicker");
+      exitNight();
       party.classList.add("lit");
-      $("before").style.display = "none";
-      confetti();
+      setTimeout(confetti, 700);
       try { sessionStorage.setItem("intan_blown", "1"); } catch (e) {}
-    }, 1100);
+    }, 1200);
   }
   // Coming back from a friend's page: keep the party lit
   try {
     if (sessionStorage.getItem("intan_blown") === "1") {
       finished = true;
-      flames.forEach((f, i) => { f.classList.add("out"); halos[i].style.opacity = 0; });
+      flames.forEach(f => f.classList.add("out"));
       party.classList.add("lit");
-      $("before").style.display = "none";
     }
   } catch (e) {}
 

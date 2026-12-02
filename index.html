@@ -64,18 +64,12 @@
 
   <!-- ============ LIGHTS OFF · CAKE ============ -->
   <section class="party" id="party">
-    <div class="glow" id="glow"></div>
-    <div class="before" id="before">
-      <h2 id="party-title">Make a wish…</h2>
-      <p class="hint" id="party-hint">The lights are off. Make a wish, then blow out the candles.</p>
-      <div class="controls" id="controls">
-        <button class="btn" id="mic-btn" type="button">🎤 Blow with the mic</button>
-        <button class="btn ghost" id="tap-btn" type="button">Tap to blow</button>
-      </div>
-      <div class="meter" id="meter"><i></i></div>
+    <div class="party-head">
+      <h2 class="night-only" id="party-title">Make a wish, Intan…</h2>
+      <h2 class="lit-only" id="after-title">Happy Birthday, Intan!</h2>
     </div>
-
     <div class="stage" id="stage">
+      <div class="glow"></div>
       <div class="cake" id="cake">
         <svg viewBox="0 0 200 220" aria-label="Birthday cake">
           <defs>
@@ -97,20 +91,22 @@
           <g id="candles"></g>
         </svg>
       </div>
+      <div class="howto" id="howto">
+        <p class="howto-mic"><span class="mic-dot" id="mic-dot"></span><span id="mic-text">Blow towards your phone's microphone</span></p>
+        <div class="meter" id="meter"><i></i></div>
+        <button class="btn ghost" id="tap-btn" type="button">Or tap here to blow</button>
+      </div>
       <div id="friends"></div>
     </div>
-
-    <div class="after">
-      <h2 id="after-title">Happy Birthday, Intan!</h2>
-      <p class="hint">Tap on each of us to open the little corner we made for you.</p>
-    </div>
+    <p class="lit-only lit-hint">Tap on each of us to open the little corner we made for you.</p>
   </section>
+  <div id="night"></div>
 
-  <!-- ============ GUESTBOOK ============ -->
+  <!-- ============ LOVE CORNER (guestbook) ============ -->
   <section class="guestbook" id="guestbook">
     <div class="gb-card grain">
-      <h2>Guestbook</h2>
-      <p class="sub">Leave a birthday wish for Intan</p>
+      <h2>Love Corner</h2>
+      <p class="sub">Leave a few loving words for Intan</p>
       <form id="gb-form" autocomplete="on">
         <input class="field" name="name" placeholder="Your name*" maxlength="60" required>
         <textarea class="field" name="message" placeholder="Your wish*" maxlength="3000" required></textarea>
