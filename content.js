@@ -83,10 +83,10 @@ window.CONTENT = {
   //  wish    : lời chúc viết (mỗi đoạn trong một cặp ngoặc kép)
   people: [
     { id: "amber",   name: "Amber",   label: "Amber",   sticker: "stickers/amber.webp",
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/amber.mp4"], youtube: [], wish: [] },
     { id: "dabin",   name: "Dabin",   label: "Dabin",         sticker: "stickers/dabin.webp",
       moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/dabin.mp4"], youtube: [], wish: [] },
     { id: "dino",    name: "Dino",    label: "Dino",   sticker: "stickers/dino.webp",
       videos: ["videos/dino.mp4"], youtube: [], wish: [] },
     { id: "chika",   name: "Chika",   label: "Chika", sticker: "stickers/chika.webp",
