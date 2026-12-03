@@ -223,9 +223,13 @@
     if (finished) return;
     document.body.classList.add("night");
     lightCandles();
+    musicIn();
     startMic();
   }
-  function exitNight() { document.body.classList.remove("night"); }
+  function exitNight() {
+    document.body.classList.remove("night");
+    if (!finished) musicOut(1.2);
+  }
   new IntersectionObserver(en => {
     if (finished) return;
     en[0].isIntersecting ? enterNight() : exitNight();
@@ -237,16 +241,69 @@
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
+      hookMusic();
     } catch (e) {}
   }
-  // iPhone needs a tap before audio can start: the password button / any tap counts
-  ["touchend", "click"].forEach(ev => document.addEventListener(ev, ensureAudio, { passive: true }));
+
+  /* ---------- Birthday music: fades in with the candles, fades out after blowing ---------- */
+  const bgm = $("bgm");
+  const MUSIC_VOL = 0.45;
+  let musicGain = null, musicUnlocked = false, fadeTimer = null;
+  function hookMusic() {
+    if (musicGain || !audioCtx) return;
+    try {
+      const srcNode = audioCtx.createMediaElementSource(bgm);
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = 0;
+      srcNode.connect(musicGain).connect(audioCtx.destination);
+    } catch (e) { musicGain = null; }
+  }
+  function unlockMusic() {
+    // Phones only allow sound after a tap: play silently once on the first tap
+    if (musicUnlocked) return;
+    musicUnlocked = true;
+    ensureAudio();
+    if (!musicGain) bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.then) p.then(() => { if (!document.body.classList.contains("night")) bgm.pause(); }).catch(() => { musicUnlocked = false; });
+  }
+  ["touchend", "click"].forEach(ev => document.addEventListener(ev, unlockMusic, { passive: true }));
+
+  function fadeTo(target, seconds, done) {
+    clearInterval(fadeTimer);
+    if (musicGain && audioCtx) {
+      const g = musicGain.gain, t = audioCtx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(target, t + seconds);
+      if (done) fadeTimer = setTimeout(done, seconds * 1000 + 50);
+    } else {
+      // Fallback without Web Audio: step the element volume
+      const start = bgm.volume, steps = Math.max(1, Math.round(seconds * 20));
+      let k = 0;
+      fadeTimer = setInterval(() => {
+        k++;
+        bgm.volume = Math.max(0, Math.min(1, start + (target - start) * k / steps));
+        if (k >= steps) { clearInterval(fadeTimer); if (done) done(); }
+      }, 50);
+    }
+  }
+  function musicIn() {
+    ensureAudio();
+    if (!musicGain) bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => {});
+    fadeTo(MUSIC_VOL, 2.5);
+  }
+  function musicOut(seconds) {
+    fadeTo(0, seconds, () => bgm.pause());
+  }
 
   async function startMic() {
     if (micAsked) return;
     micAsked = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
     } catch (e) {
       $("mic-text").textContent = "No microphone? Tap the button below 👇";
       return;
@@ -262,19 +319,23 @@
     const loop = now => {
       const dt = now - last; last = now;
       if (audioCtx.state !== "running") { $("mic-text").textContent = "Tap anywhere once, then blow 🌬️"; rafId = requestAnimationFrame(loop); return; }
-      if (n === 30) $("mic-text").textContent = "Blow towards your phone's microphone";
+      if (n === 40) $("mic-text").textContent = "Blow towards your phone's microphone";
       an.getFloatTimeDomainData(buf);
       let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
       const rms = Math.sqrt(sum / buf.length);
-      if (n < 30) { base += rms; n++; rafId = requestAnimationFrame(loop); return; } // calibrate ~0.5s
-      const thr = Math.max(0.05, (base / 30) * 4);
+      if (n < 40) { base += rms / 40; n++; rafId = requestAnimationFrame(loop); return; } // calibrate ~0.7s
+      // The threshold follows the background level (room noise + music), so the music alone won't blow the candles
+      const thr = Math.max(0.05, base * 3.5);
       const level = Math.min(1, rms / (thr * 2));
       $("meter").firstElementChild.style.width = (level * 100) + "%";
       document.querySelectorAll(".fwrap").forEach(g => { g.style.transform = `translate(${g.dataset.x}px, 42px) skewX(${-level * 28}deg) scale(${1 - level * .2}, ${1 - level * .3})`; });
       if (rms > thr && candlesOn) {
         blowMs += dt;
-        if (blowMs > 200) { blowNext(); blowMs = 0; }
-      } else blowMs = Math.max(0, blowMs - dt);
+        if (blowMs > 250) { blowNext(); blowMs = 0; }
+      } else {
+        blowMs = Math.max(0, blowMs - dt);
+        base = base * 0.98 + rms * 0.02;
+      }
       if (!finished) rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
@@ -309,6 +370,7 @@
     if (finished) return;
     finished = true;
     stopMic();
+    musicOut(3.5);
     setTimeout(() => {
       exitNight();
       party.classList.add("lit");
