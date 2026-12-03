@@ -303,38 +303,52 @@
     if (micAsked) return;
     micAsked = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     } catch (e) {
       $("mic-text").textContent = "No microphone? Tap the button below 👇";
       return;
     }
     ensureAudio();
     $("mic-dot").classList.add("on");
+    $("mic-text").textContent = "Close your eyes and make a wish… 🤫";
     const src = audioCtx.createMediaStreamSource(stream);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
     src.connect(an);
-    const buf = new Float32Array(an.fftSize);
-    let base = 0, n = 0, blowMs = 0, last = performance.now();
+    an.smoothingTimeConstant = 0.3;
+    const spec = new Float32Array(an.frequencyBinCount);
+    // Blowing on a mic = strong low "wind" rumble (below ~400 Hz). Phone speakers can't play
+    // much bass, so the music barely touches this band — we listen only there.
+    const binHz = audioCtx.sampleRate / an.fftSize;
+    const lo = Math.max(1, Math.floor(30 / binHz)), hi = Math.max(lo + 1, Math.ceil(400 / binHz));
+    const mLo = Math.ceil(600 / binHz), mHi = Math.ceil(2500 / binHz); // "music" band to compare with
+    let base = 0, midBase = 0, n = 0, blowMs = 0, last = performance.now();
+    const micStart = performance.now();
     const loop = now => {
       const dt = now - last; last = now;
       if (audioCtx.state !== "running") { $("mic-text").textContent = "Tap anywhere once, then blow 🌬️"; rafId = requestAnimationFrame(loop); return; }
-      if (n === 40) $("mic-text").textContent = "Blow towards your phone's microphone";
-      an.getFloatTimeDomainData(buf);
-      let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-      const rms = Math.sqrt(sum / buf.length);
-      if (n < 40) { base += rms / 40; n++; rafId = requestAnimationFrame(loop); return; } // calibrate ~0.7s
-      // The threshold follows the background level (room noise + music), so the music alone won't blow the candles
-      const thr = Math.max(0.05, base * 3.5);
-      const level = Math.min(1, rms / (thr * 2));
+      if (n === 30) $("mic-text").textContent = "Now blow towards your phone's microphone 🌬️";
+      an.getFloatFrequencyData(spec);
+      let sum = 0; for (let i = lo; i < hi; i++) sum += Math.max(-120, spec[i]);
+      const low = sum / (hi - lo); // average loudness of the low band, in dB
+      let msum = 0; for (let i = mLo; i < mHi; i++) msum += Math.max(-120, spec[i]);
+      const mid = msum / (mHi - mLo);
+      // Blowing raises the bass band much more than the mid band (music raises both, or mostly mids)
+      // Measure the background for ~0.5 s once the music has fully faded in, so the music counts as "background"
+      if (performance.now() - micStart < 2600) { rafId = requestAnimationFrame(loop); return; }
+      if (n < 30) { base += low / 30; midBase += mid / 30; n++; rafId = requestAnimationFrame(loop); return; }
+      const windy = (low - base) - (mid - midBase) > 8 || low - mid > 8;
+      const thr = Math.max(base + 12, -62);
+      const level = Math.max(0, Math.min(1, (low - base) / (thr - base + 12)));
       $("meter").firstElementChild.style.width = (level * 100) + "%";
       document.querySelectorAll(".fwrap").forEach(g => { g.style.transform = `translate(${g.dataset.x}px, 42px) skewX(${-level * 28}deg) scale(${1 - level * .2}, ${1 - level * .3})`; });
-      if (rms > thr && candlesOn) {
+      if (low > thr && windy && candlesOn) {
         blowMs += dt;
-        if (blowMs > 250) { blowNext(); blowMs = 0; }
+        if (blowMs > 180) { blowNext(); blowMs = 0; }
       } else {
         blowMs = Math.max(0, blowMs - dt);
-        base = base * 0.98 + rms * 0.02;
+        base = base * 0.99 + Math.min(low, base + 6) * 0.01; // follow slow room-noise changes only
+        midBase = midBase * 0.99 + Math.min(mid, midBase + 6) * 0.01;
       }
       if (!finished) rafId = requestAnimationFrame(loop);
     };
